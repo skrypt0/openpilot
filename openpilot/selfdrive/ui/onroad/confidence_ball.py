@@ -10,17 +10,23 @@ from openpilot.common.filter_simple import FirstOrderFilter
 
 CIRCLE_PTS = np.stack([np.cos(t := np.linspace(0, 2 * np.pi, 64, endpoint=False)), np.sin(t)], axis=1)
 # drop shadow: offset (0, 2), blur 8, black at 75%. Stacked discs at gaussian quantiles approximate the blur
-SHADOW_OFFSET, SHADOW_SIGMA, SHADOW_ALPHA = 4, 8, 0.75
+SHADOW_OFFSET, SHADOW_SIGMA, SHADOW_ALPHA = 2, 4, 0.75
 SHADOW_QUANTILES = (-1.53, -0.89, -0.49, -0.16, 0.16, 0.49, 0.89, 1.53)
 SHADOW_LAYER_COLOR = rl.Color(0, 0, 0, round(255 * (1 - (1 - SHADOW_ALPHA) ** (1 / len(SHADOW_QUANTILES)))))
 
+MICI_REF_WIDTH = 536   # same value as in torque_bar.py
+UI_SCALE_TWEAK = 1.0
+
+def _ui_scale() -> float:
+  return gui_app.width / MICI_REF_WIDTH * UI_SCALE_TWEAK
 
 def draw_circle_gradient(center_x: float, center_y: float, radius: float,
                          top: rl.Color, bottom: rl.Color, alpha: float = 1.0) -> None:
+  s = _ui_scale()
   screen = rl.Rectangle(0, 0, gui_app.width, gui_app.height)
   shadow = rl.Color(0, 0, 0, round(SHADOW_LAYER_COLOR.a * alpha))
   for z in SHADOW_QUANTILES:
-    draw_polygon(screen, CIRCLE_PTS * (radius + z * SHADOW_SIGMA) + (center_x, center_y + SHADOW_OFFSET), color=shadow)
+    draw_polygon(screen, CIRCLE_PTS * (radius + z * SHADOW_SIGMA * s) + (center_x, center_y + SHADOW_OFFSET * s), color=shadow)
   top, bottom = rl.Color(top.r, top.g, top.b, round(top.a * alpha)), rl.Color(bottom.r, bottom.g, bottom.b, round(bottom.a * alpha))
   # gradient y is measured from the bottom of the screen
   gradient = Gradient(start=(0, 1 - (center_y - radius) / gui_app.height), end=(0, 1 - (center_y + radius) / gui_app.height),
@@ -51,8 +57,9 @@ class ConfidenceBall(Widget):
       return
 
     # drawn over the right edge of the camera view
-    status_dot_radius = 32
-    margin = 20
+    s = _ui_scale()
+    status_dot_radius = 16 * s
+    margin = 10 * s
     dot_x = self._rect.x + self._rect.width - margin - status_dot_radius
     dot_height = (1 - self._confidence_filter.x) * (self._rect.height - 2 * (status_dot_radius + margin)) + status_dot_radius + margin
     dot_height = self._rect.y + dot_height
