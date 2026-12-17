@@ -10,7 +10,7 @@ from openpilot.common.filter_simple import FirstOrderFilter
 
 CIRCLE_PTS = np.stack([np.cos(t := np.linspace(0, 2 * np.pi, 64, endpoint=False)), np.sin(t)], axis=1)
 # drop shadow: offset (0, 2), blur 8, black at 75%. Stacked discs at gaussian quantiles approximate the blur
-SHADOW_OFFSET, SHADOW_SIGMA, SHADOW_ALPHA = 2, 4, 0.75
+SHADOW_OFFSET, SHADOW_SIGMA, SHADOW_ALPHA = 4, 8, 0.75
 SHADOW_QUANTILES = (-1.53, -0.89, -0.49, -0.16, 0.16, 0.49, 0.89, 1.53)
 SHADOW_LAYER_COLOR = rl.Color(0, 0, 0, round(255 * (1 - (1 - SHADOW_ALPHA) ** (1 / len(SHADOW_QUANTILES)))))
 
@@ -51,8 +51,8 @@ class ConfidenceBall(Widget):
       return
 
     # drawn over the right edge of the camera view
-    status_dot_radius = 16
-    margin = 10
+    status_dot_radius = 32
+    margin = 20
     dot_x = self._rect.x + self._rect.width - margin - status_dot_radius
     dot_height = (1 - self._confidence_filter.x) * (self._rect.height - 2 * (status_dot_radius + margin)) + status_dot_radius + margin
     dot_height = self._rect.y + dot_height
