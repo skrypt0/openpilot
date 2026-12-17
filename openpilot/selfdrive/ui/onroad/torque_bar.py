@@ -17,10 +17,14 @@ from openpilot.common.filter_simple import FirstOrderFilter
 # TODO: arc_bar_pts doesn't consider rounded end caps part of the angle span
 TORQUE_ANGLE_SPAN = 12.7  # degrees at screen width minus the side panel; narrower views beside the navigation panel scale down
 
-MICI_REF_WIDTH = 536  # logical width the constants were tuned for
-
 DEBUG = False
 
+# near the top of the file, after TORQUE_ANGLE_SPAN
+MICI_REF_WIDTH = 536   # logical width the original pixel constants were tuned for; verify on a real mici
+UI_SCALE_TWEAK = 1.0   # lower (e.g. 0.7) if the bar looks too big on the C3X
+
+def _ui_scale() -> float:
+  return gui_app.width / MICI_REF_WIDTH * UI_SCALE_TWEAK
 
 def quantized_lru_cache(maxsize=128):
   def decorator(func):
@@ -186,7 +190,7 @@ class TorqueBar(Widget):
     self._torque_filter.update(float(np.clip(np.nan_to_num(torque), -1, 1)))
 
   def _render(self, rect: rl.Rectangle) -> None:
-    scale = rect.width / (MICI_REF_WIDTH - SIDE_PANEL_WIDTH)  # scale to the reference width the constants were tuned for
+    scale = _ui_scale()
 
     # adjust y pos with torque
     torque_line_offset = np.interp(abs(self._torque_filter.x), [0.5, 1], [22, 26]) * scale
