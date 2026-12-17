@@ -50,6 +50,8 @@ class AugmentedRoadView(CameraView):
     self.driver_state_renderer = DriverStateRenderer()
     self._confidence_ball = ConfidenceBall()
 
+    self._fade_texture = gui_app.texture("icons_mici/onroad/onroad_fade.png")
+
   def _render(self, rect):
     # Only render when system is started to avoid invalid data access
     if not ui_state.started:
@@ -82,6 +84,16 @@ class AugmentedRoadView(CameraView):
 
     # Draw all UI overlays
     self.model_renderer.render(self._content_rect)
+
+    # Fade out bottom of overlays for looks
+    # rl.draw_texture_ex(self._fade_texture, rl.Vector2(self._content_rect.x, self._content_rect.y), 0.0, 1.0, rl.WHITE)
+    rl.draw_texture_pro(self._fade_texture,
+                        rl.Rectangle(0, 0, self._fade_texture.width, self._fade_texture.height),
+                        self._content_rect,
+                        rl.Vector2(0, 0),
+                        0.0,
+                        rl.WHITE)
+
     self._hud_renderer.render(self._content_rect)
     self.alert_renderer.render(self._content_rect)
     self.driver_state_renderer.render(self._content_rect)
