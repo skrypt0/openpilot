@@ -151,6 +151,8 @@ class CameraView(Widget):
     dst_rect = rl.Rectangle(x_offset, y_offset, scale_x, scale_y)
 
     curve, saturation = self._frame_color()
+    if gui_app.dim > 0:  # darken the camera through its lookup table: free, unlike a full-screen overlay
+      curve = (curve * (1.0 - gui_app.dim) + 0.5).astype(np.uint8)
     rl.cpu.target_raylib()
     rl.cpu.nv12(self.frame.data, self.frame.uv_offset, self.frame.stride, self.frame.width, self.frame.height, dst_rect,
                 src_rect.width < 0, curve, round(saturation * 256), self._new_frame)
