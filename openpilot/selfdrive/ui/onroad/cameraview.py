@@ -5,6 +5,7 @@ from openpilot.cereal.visionipc import VisionStreamType
 from msgq.visionipc import VisionIpcClient, VisionBuf
 from openpilot.common.swaglog import cloudlog
 from openpilot.system.ui.lib.application import gui_app
+from openpilot.system.ui.lib.dim import dimmer
 from openpilot.system.ui.widgets import Widget
 from openpilot.selfdrive.ui.ui_state import ui_state
 
@@ -153,7 +154,7 @@ class CameraView(Widget):
     curve, saturation = self._frame_color()
     rl.cpu.target_raylib()
     rl.cpu.nv12(self.frame.data, self.frame.uv_offset, self.frame.stride, self.frame.width, self.frame.height, dst_rect,
-                src_rect.width < 0, curve, round(saturation * 256), self._new_frame)
+                src_rect.width < 0, dimmer.lut(curve), round(saturation * 256), self._new_frame)
     self._new_frame = False
 
   def _draw_placeholder(self, rect: rl.Rectangle):
