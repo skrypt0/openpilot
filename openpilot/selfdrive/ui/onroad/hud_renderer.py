@@ -102,7 +102,8 @@ class HudRenderer(Widget):
     if self.is_cruise_available:
       self._draw_set_speed(rect)
 
-    self._draw_current_speed(rect)
+    # Don't draw current speed on the display
+    #self._draw_current_speed(rect)
 
   def _draw_set_speed(self, rect: rl.Rectangle) -> None:
     """Draw the MAX speed indicator box."""
